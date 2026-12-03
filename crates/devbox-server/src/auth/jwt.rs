@@ -660,7 +660,7 @@ mod tests {
         encode(
             &Header::new(Algorithm::HS256),
             &claims,
-            &EncodingKey::from_secret(SECRET),
+            &EncodingKey::from_secret(SECRET).unwrap(),
         )
         .unwrap()
     }
@@ -676,7 +676,7 @@ mod tests {
     fn decode_owner_derives_login_from_email() {
         let token =
             sign(json!({ "email": "jane@example.com", "iss": ISSUER, "exp": 9_999_999_999_u64 }));
-        let key = DecodingKey::from_secret(SECRET);
+        let key = DecodingKey::from_secret(SECRET).unwrap();
         let (owner, email) = decode_owner(&token, &key, &validation()).unwrap();
         assert_eq!(owner, "jane");
         assert_eq!(email, "jane@example.com");
@@ -685,14 +685,14 @@ mod tests {
     #[test]
     fn decode_owner_rejects_missing_email() {
         let token = sign(json!({ "sub": "uuid-only", "iss": ISSUER, "exp": 9_999_999_999_u64 }));
-        let key = DecodingKey::from_secret(SECRET);
+        let key = DecodingKey::from_secret(SECRET).unwrap();
         assert!(decode_owner(&token, &key, &validation()).is_err());
     }
 
     #[test]
     fn expired_token_rejected() {
         let token = sign(json!({ "email": "jane@example.com", "iss": ISSUER, "exp": 1_u64 }));
-        let key = DecodingKey::from_secret(SECRET);
+        let key = DecodingKey::from_secret(SECRET).unwrap();
         assert!(decode_owner(&token, &key, &validation()).is_err());
     }
 
@@ -701,7 +701,7 @@ mod tests {
         let token = sign(json!({
             "email": "jane@example.com", "iss": "https://evil.example", "exp": 9_999_999_999_u64
         }));
-        let key = DecodingKey::from_secret(SECRET);
+        let key = DecodingKey::from_secret(SECRET).unwrap();
         assert!(decode_owner(&token, &key, &validation()).is_err());
     }
 
@@ -714,7 +714,7 @@ mod tests {
         // AUTH_OIDC_ISSUER boots the server yet rejects every real token.
         let token =
             sign(json!({ "email": "jane@example.com", "iss": ISSUER, "exp": 9_999_999_999_u64 }));
-        let key = DecodingKey::from_secret(SECRET);
+        let key = DecodingKey::from_secret(SECRET).unwrap();
 
         let mut slashed = Validation::new(Algorithm::HS256);
         slashed.set_issuer(&[format!("{ISSUER}/").as_str()]);
@@ -732,7 +732,7 @@ mod tests {
     fn wrong_key_rejected() {
         let token =
             sign(json!({ "email": "jane@example.com", "iss": ISSUER, "exp": 9_999_999_999_u64 }));
-        let key = DecodingKey::from_secret(b"a-different-secret");
+        let key = DecodingKey::from_secret(b"a-different-secret").unwrap();
         assert!(decode_owner(&token, &key, &validation()).is_err());
     }
 

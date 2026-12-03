@@ -405,7 +405,7 @@ mod tests {
         encode(
             &Header::default(),
             &claims,
-            &EncodingKey::from_secret(b"irrelevant"),
+            &EncodingKey::from_secret(b"irrelevant").unwrap(),
         )
         .unwrap()
     }
