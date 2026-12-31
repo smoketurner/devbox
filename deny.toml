@@ -13,16 +13,7 @@ targets = [
 ]
 
 [advisories]
-ignore = [
-    # chrono (RUSTSEC-2026-0543): unmaintained. Transitive and never named by
-    # devbox code: dogwood-language -> cedar-policy -> cedar-policy-core ->
-    # chrono. The newest cedar-policy-core (4.15.0) still requires
-    # chrono ^0.4.45, so there is no upgrade path; the fix must come from Cedar
-    # dropping chrono upstream. Reinstating the Dogwood policy LANGUAGE is a
-    # deliberate product requirement, so this transitive unmaintained advisory
-    # is ignored rather than dropping dogwood-language.
-    "RUSTSEC-2026-0543",
-]
+ignore = []
 
 [licenses]
 confidence-threshold = 0.8
